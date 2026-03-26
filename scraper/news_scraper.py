@@ -9,28 +9,52 @@ load_dotenv()
 api_key = os.getenv("NEWSAPI_KEY")
 newsapi = NewsApiClient(api_key=api_key)
 
-def fetch_india_finance_news(days_back=7):
-    from_date = (datetime.now() - timedelta(days=days_back)).strftime('%Y-%m-%d')
-    to_date = datetime.now().strftime('%Y-%m-%d')
-
-    response = newsapi.get_everything(
-        q='India stock market OR Nifty OR Sensex OR BSE OR NSE OR RBI',
-        language='en',
-        from_param=from_date,
-        to=to_date,
-        sort_by='publishedAt',
-        page_size=50
+def fetch_india_finance_news():
+    url = (
+        f"https://newsdata.io/api/1/latest"
+        f"?apikey={api_key}"
+        f"&country=in"
+        f"&category=business"
+        f"&language=en"
+        f"&q=Nifty OR Sensex OR RBI OR BSE OR NSE"
     )
 
+    response = requests.get(url)
+    data = response.json()
+
     articles = []
-    for article in response['articles']:
+    for article in data.get('results', []):
         articles.append({
-            'title': article['title'],
-            'description': article['description'],
-            'content': article['content'],
-            'source': article['source']['name'],
-            'url': article['url'],
-            'published_at': article['publishedAt']
+            'title': article.get('title'),
+            'description': article.get('description'),
+            'content': article.get('content'),
+            'source': article.get('source_name'),
+            'url': article.get('link'),
+            'published_at': article.get('pubDate')
+        })
+    
+    def fetch_india_finance_news():
+        url = (
+        f"https://newsdata.io/api/1/latest"
+        f"?apikey={api_key}"
+        f"&country=in"
+        f"&category=business"
+        f"&language=en"
+        f"&q=Nifty OR Sensex OR RBI OR BSE OR NSE"
+    )
+
+    response = requests.get(url)
+    data = response.json()
+
+    articles = []
+    for article in data.get('results', []):
+        articles.append({
+            'title': article.get('title'),
+            'description': article.get('description'),
+            'content': article.get('content'),
+            'source': article.get('source_name'),
+            'url': article.get('link'),
+            'published_at': article.get('pubDate')
         })
 
     return articles
